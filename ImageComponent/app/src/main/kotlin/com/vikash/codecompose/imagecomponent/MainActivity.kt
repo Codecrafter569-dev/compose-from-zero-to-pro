@@ -18,18 +18,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 import com.vikash.codecompose.imagecomponent.ui.theme.ComposeEmptyActivityTheme
 
+import com.vikash.codecompose.imagecomponent.ImagesTest_1
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        
         setContent {
             ComposeEmptyActivityTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                              
+                  ImagesTest_1().SomeImages()
             }
         }
     }
