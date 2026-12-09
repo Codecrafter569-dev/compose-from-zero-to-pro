@@ -33,13 +33,131 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Button
 import androidx.compose.ui.text.input.KeyboardType
-
+import androidx.compose.material3.MaterialTheme
 //Some Java Imports 
 import java.time.LocalDate
 import java.time.Period
 import java.time.DateTimeException
+import java.time.temporal.ChronoUnit
 import com.example.mycompose.age_calculator.ui.theme.ComposeEmptyActivityTheme
 
+//The final project is Starting Building on this Lined
+data class AgeResult(
+    val days: Int,
+    val months: Int,
+    val years: Int,
+    val daysToBirthday: Long
+)
+
+fun calculateAge(birth: LocalDate,today: LocalDate = LocalDate.now()) : AgeResult{
+  val p = Period.between(birth,today)
+  val thisYear = birth.withYear(today.year)
+  val nextBirthday = if(thisYear.isBefore(today)) thisYear.plusYears(1) else thisYear
+  val daysLeft = ChronoUnit.DAYS.between(today,nextBirthday)
+  return AgeResult(
+        years = p.years,
+        months = p.months,
+        days = p.days,
+        daysToBirthday = daysLeft
+    )
+}
+@Composable
+fun AgeCalculatorScreenVersion2(modifier: Modifier = Modifier){
+  var day by remember{mutableStateOf("")}
+  var month by remember{mutableStateOf("")}
+  var year by remember{mutableStateOf("")}
+  var result by remember{mutableStateOf<AgeResult?>(null)}
+  var error by remember{mutableStateOf("")}
+  
+  
+  
+  Column(
+  modifier = modifier
+  .fillMaxSize()
+  .padding(16.dp),
+  horizontalAlignment = Alignment.CenterHorizontally,
+  verticalArrangement = Arrangement.Center
+  ){
+    Text("Age Calculator",fontSize = 28.sp)
+    Spacer(modifier = Modifier.height(24.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)){
+    OutlinedTextField(
+    value = day,
+    onValueChange = {if(it.length <= 2 && it.all{c -> c.isDigit()}) day = it },
+    label = {Text("Day") },
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    modifier = Modifier.weight(1f)
+    )
+    
+    OutlinedTextField(
+    value = month,
+    onValueChange = {if(it.length <= 2 && it.all{c -> c.isDigit()}) month = it},
+    label = {Text("Month")},
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    modifier = Modifier.weight(1f)
+    )
+    
+    OutlinedTextField(
+    value = year,
+    onValueChange = {if(it.length <= 4 && it.all{c -> c.isDigit()}) year = it},
+    label = {Text("Year")},
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    modifier = Modifier.weight(1f)
+    )
+    }
+    Spacer(modifier = Modifier.height(16.dp))
+    
+    Button(onClick = {
+      val d = day.toIntOrNull()
+      val m = month.toIntOrNull()
+      val y = year.toIntOrNull()
+      
+      if(d == null || m == null ||y == null){
+        error = "please fill day , month and year."
+        result = null
+      }else if(y < 1900){
+        error = "Year must be 1900 or later"
+        result = null
+      }else{
+        try{
+         var birth = LocalDate.of(y,m,d) 
+         if(birth.isAfter(LocalDate.now())){
+           error = "Birth date cannot be in the future."
+           result = null
+         }else{
+           error = ""
+           result = calculateAge(birth)
+         }
+        }catch(e: DateTimeException){
+          error = "This date does not exist."
+          result = null
+        }
+      }
+    }){
+      Text("Calculate")
+    }
+    
+    Spacer(modifier = Modifier.height(24.dp))
+    
+    if(error.isNotEmpty()){
+      Text(error,color = MaterialTheme.colorScheme.error)
+    }
+    
+    result?.let{ r ->
+        Text("${r.years} years",fontSize = 32.sp)
+        Text("${r.months} months, ${r.days} days,",fontSize = 18.sp)
+    Spacer(modifier = Modifier.height(12.dp))
+    if(r.daysToBirthday == 0L){
+      Text("Happy Birthday today!")
+    }else{
+      Text("Next birthday in ${r.daysToBirthday} days")
+    }
+    }
+  }
+}
 
 fun validateAndCalculate(day: String ,month: String ,year: String): Pair<Period?,String>{
   val d = day.toIntOrNull()
@@ -163,7 +281,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ComposeEmptyActivityTheme {
-                AgeCalculatorScreen()
+                AgeCalculatorScreenVersion2()
             }
         }
     }
