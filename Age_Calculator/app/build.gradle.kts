@@ -18,6 +18,23 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    
+signingConfigs {
+    create("release") {
+        storeFile = file("/data/data/com.termux/files/home/keys/agecalculator-release.jks")
+        storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+        keyAlias = "agecalculator"
+        keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+    }
+}
+
+buildTypes {
+    getByName("release") {
+        signingConfig = signingConfigs.getByName("release")
+        isMinifyEnabled = false
+    }
+}
+
 
     buildFeatures {
         compose = true

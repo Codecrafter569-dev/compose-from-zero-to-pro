@@ -54,12 +54,7 @@ fun calculateAge(birth: LocalDate,today: LocalDate = LocalDate.now()) : AgeResul
   val thisYear = birth.withYear(today.year)
   val nextBirthday = if(thisYear.isBefore(today)) thisYear.plusYears(1) else thisYear
   val daysLeft = ChronoUnit.DAYS.between(today,nextBirthday)
-  return AgeResult(
-        years = p.years,
-        months = p.months,
-        days = p.days,
-        daysToBirthday = daysLeft
-    )
+  return AgeResult(p.years,p.months,p.days,daysLeft)
 }
 @Composable
 fun AgeCalculatorScreenVersion2(modifier: Modifier = Modifier){
